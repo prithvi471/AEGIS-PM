@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aegis PM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#F7F7F5;
+  --surface:#FFFFFF;
+  --surface2:#F0F0EE;
+  --border:#E8E8E4;
+  --border2:#D8D8D2;
+  --text:#1A1A18;
+  --text2:#6B6B66;
+  --text3:#A8A8A2;
+  --accent:#2B5CE6;
+  --accent-light:#EEF2FF;
+  --green:#16A34A;
+  --green-light:#F0FDF4;
+  --red:#DC2626;
+  --red-light:#FEF2F2;
+  --amber:#D97706;
+  --amber-light:#FFFBEB;
+  --sidebar:220px;
+  --header:56px;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* LAYOUT */
+.layout{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar);
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:50;
+  transform:translateZ(0);
+}
+.sidebar-header{
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  height:var(--header);
+}
+.logo-mark{
+  width:28px;height:28px;
+  background:var(--text);
+  border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.logo-mark svg{width:16px;height:16px;fill:white;}
+.logo-name{font-size:15px;font-weight:600;letter-spacing:-0.3px;color:var(--text);}
+.sidebar-section{padding:20px 12px 8px;}
+.sidebar-section-label{
+  font-size:11px;font-weight:500;
+  color:var(--text3);letter-spacing:0.5px;
+  text-transform:uppercase;
+  padding:0 8px;margin-bottom:4px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:8px;
+  cursor:pointer;color:var(--text2);
+  font-size:13.5px;font-weight:400;
+  transition:background 0.15s,color 0.15s;
+  margin-bottom:1px;
+  position:relative;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--accent-light);color:var(--accent);font-weight:500;}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:0.7;}
+.nav-item.active svg{opacity:1;}
+.nav-badge{
+  margin-left:auto;
+  background:var(--accent);color:white;
+  font-size:10px;font-weight:600;
+  padding:2px 6px;border-radius:20px;
+  min-width:18px;text-align:center;
+  font-family:'DM Mono',monospace;
+}
+.nav-badge.amber{background:var(--amber);}
+.sidebar-footer{
+  margin-top:auto;padding:12px;
+  border-top:1px solid var(--border);
+}
+.user-pill{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:8px;
+  cursor:pointer;
+  transition:background 0.15s;
+}
+.user-pill:hover{background:var(--surface2);}
+.avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;color:white;flex-shrink:0;
+}
+.user-name{font-size:13px;font-weight:500;color:var(--text);}
+.user-role{font-size:11px;color:var(--text3);}
+
+/* MAIN */
+.main{
+  margin-left:var(--sidebar);
+  flex:1;
+  display:flex;flex-direction:column;
+  min-height:100vh;
+}
+
+/* TOPBAR */
+.topbar{
+  height:var(--header);
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  position:sticky;top:0;z-index:40;
+}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.page-title{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-0.2px;}
+.breadcrumb{font-size:13px;color:var(--text3);}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.btn-icon{
+  width:32px;height:32px;border-radius:7px;
+  border:1px solid var(--border);background:white;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.15s;color:var(--text2);
+}
+.btn-icon:hover{background:var(--surface2);border-color:var(--border2);}
+.btn-icon svg{width:15px;height:15px;}
+.btn-primary{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:7px;
+  background:var(--accent);color:white;border:none;
+  font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:all 0.15s;
+}
+.btn-primary:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:0 4px 12px rgba(43,92,230,0.3);}
+.status-indicator{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:6px;
+  background:var(--green-light);
+  font-size:12px;font-weight:500;color:var(--green);
+}
+.pulse{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.8);}}
+
+/* CONTENT */
+.content{padding:28px;flex:1;}
+
+/* STATS ROW */
+.stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  margin-bottom:28px;
+}
+.stat-tile{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px 20px;
+  cursor:pointer;
+  transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  transform-style:preserve-3d;
+  position:relative;overflow:hidden;
+}
+.stat-tile::after{
+  content:'';position:absolute;inset:0;border-radius:12px;
+  background:linear-gradient(135deg,rgba(255,255,255,0.8) 0%,transparent 60%);
+  pointer-events:none;opacity:0;transition:opacity 0.2s;
+}
+.stat-tile:hover{
+  transform:translateY(-3px) rotateX(4deg) rotateY(-2deg);
+  box-shadow:0 12px 32px rgba(0,0,0,0.08),0 2px 8px rgba(0,0,0,0.04);
+  border-color:var(--border2);
+}
+.stat-tile:hover::after{opacity:1;}
+.stat-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:0.3px;margin-bottom:10px;text-transform:uppercase;}
+.stat-number{
+  font-family:'DM Mono',monospace;
+  font-size:32px;font-weight:500;
+  color:var(--text);letter-spacing:-1px;
+  line-height:1;
+}
+.stat-tile.pending .stat-number{color:var(--amber);}
+.stat-tile.approved .stat-number{color:var(--green);}
+.stat-tile.dismissed .stat-number{color:var(--red);}
+.stat-delta{font-size:11px;color:var(--text3);margin-top:8px;}
+
+/* TOOLBAR */
+.toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.toolbar-left{display:flex;align-items:center;gap:8px;}
+.filter-tabs{display:flex;gap:2px;background:var(--surface2);padding:3px;border-radius:8px;}
+.filter-tab{
+  padding:5px 12px;border-radius:6px;
+  font-size:12px;font-weight:500;color:var(--text2);
+  cursor:pointer;transition:all 0.15s;white-space:nowrap;
+}
+.filter-tab.active{background:white;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 12px;border-radius:8px;
+  border:1px solid var(--border);background:white;
+  width:220px;transition:border-color 0.15s;
+}
+.search-box:focus-within{border-color:var(--accent);}
+.search-box svg{width:14px;height:14px;color:var(--text3);flex-shrink:0;}
+.search-box input{
+  border:none;outline:none;background:transparent;
+  font-family:'DM Sans',sans-serif;font-size:13px;
+  color:var(--text);width:100%;
+}
+.search-box input::placeholder{color:var(--text3);}
+
+/* ALERT TABLE */
+.alerts-table{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+}
+.table-header{
+  display:grid;
+  grid-template-columns:2fr 1.5fr 1.2fr 1fr 140px;
+  padding:10px 20px;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  font-size:11px;font-weight:500;
+  color:var(--text3);text-transform:uppercase;letter-spacing:0.3px;
+}
+.alert-row{
+  display:grid;
+  grid-template-columns:2fr 1.5fr 1.2fr 1fr 140px;
+  padding:0 20px;
+  border-bottom:1px solid var(--border);
+  align-items:center;min-height:56px;
+  transition:background 0.15s;
+  cursor:pointer;
+  animation:rowIn 0.4s cubic-bezier(0.23,1,0.32,1) both;
+}
+@keyframes rowIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+.alert-row:last-child{border-bottom:none;}
+.alert-row:hover{background:#FAFAFA;}
+.task-id{
+  font-family:'DM Mono',monospace;
+  font-size:12px;font-weight:500;
+  color:var(--accent);
+  background:var(--accent-light);
+  padding:3px 8px;border-radius:5px;
+  display:inline-block;
+}
+.task-summary{
+  font-size:13px;color:var(--text2);
+  margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:240px;
+}
+.assignee-cell{display:flex;align-items:center;gap:8px;}
+.assignee-avatar{
+  width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:600;color:white;flex-shrink:0;
+}
+.assignee-name{font-size:13px;color:var(--text);}
+.detected-cell{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;}
+.status-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:20px;
+  font-size:11px;font-weight:500;
+}
+.status-chip.pending{background:var(--amber-light);color:var(--amber);}
+.status-chip.approved{background:var(--green-light);color:var(--green);}
+.status-chip.dismissed{background:var(--red-light);color:var(--red);}
+.status-chip::before{
+  content:'';width:5px;height:5px;border-radius:50%;background:currentColor;
+}
+.actions-cell{display:flex;gap:6px;justify-content:flex-end;}
+.btn-approve{
+  padding:6px 12px;border-radius:6px;
+  background:var(--green-light);color:var(--green);
+  border:1px solid rgba(22,163,74,0.2);
+  font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:all 0.15s;white-space:nowrap;
+}
+.btn-approve:hover{background:var(--green);color:white;border-color:var(--green);transform:translateY(-1px);box-shadow:0 4px 8px rgba(22,163,74,0.25);}
+.btn-dismiss{
+  padding:6px 12px;border-radius:6px;
+  background:var(--surface2);color:var(--text2);
+  border:1px solid var(--border);
+  font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:all 0.15s;white-space:nowrap;
+}
+.btn-dismiss:hover{background:var(--red-light);color:var(--red);border-color:rgba(220,38,38,0.2);}
+.btn-approve:disabled,.btn-dismiss:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+/* EMPTY */
+.empty-state{
+  padding:64px 0;text-align:center;
+}
+.empty-icon{
+  width:48px;height:48px;border-radius:12px;
+  background:var(--green-light);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;
+}
+.empty-icon svg{width:24px;height:24px;color:var(--green);}
+.empty-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.empty-sub{font-size:13px;color:var(--text3);}
+
+/* 3D CANVAS */
+#three-bg{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;opacity:0.4;
+}
+.layout{position:relative;z-index:1;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;border-radius:10px;
+  background:var(--text);color:white;
+  font-size:13px;font-weight:500;
+  box-shadow:0 8px 24px rgba(0,0,0,0.15);
+  transform:translateY(80px);opacity:0;
+  transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{background:#16A34A;}
+.toast.error{background:#DC2626;}
+.toast-icon{width:16px;height:16px;flex-shrink:0;}
+
+/* DETAIL PANEL */
+.detail-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,0.3);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity 0.2s;
+}
+.detail-overlay.open{opacity:1;pointer-events:all;}
+.detail-panel{
+  position:fixed;right:0;top:0;bottom:0;width:420px;
+  background:white;border-left:1px solid var(--border);
+  z-index:201;
+  transform:translateX(100%);
+  transition:transform 0.3s cubic-bezier(0.23,1,0.32,1);
+  display:flex;flex-direction:column;
+}
+.detail-overlay.open .detail-panel{transform:translateX(0);}
+.detail-header{
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.detail-title{font-size:15px;font-weight:600;}
+.btn-close{
+  width:28px;height:28px;border-radius:6px;
+  border:1px solid var(--border);background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--text2);transition:all 0.15s;
+}
+.btn-close:hover{background:var(--surface2);}
+.detail-body{padding:24px;flex:1;overflow-y:auto;}
+.detail-field{margin-bottom:20px;}
+.detail-field-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;}
+.detail-field-value{font-size:14px;color:var(--text);}
+.detail-actions{padding:20px 24px;border-top:1px solid var(--border);display:flex;gap:10px;}
+.btn-full-approve{
+  flex:1;padding:10px;border-radius:8px;
+  background:var(--green);color:white;border:none;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all 0.15s;
+}
+.btn-full-approve:hover{background:#15803d;transform:translateY(-1px);box-shadow:0 4px 12px rgba(22,163,74,0.3);}
+.btn-full-dismiss{
+  flex:1;padding:10px;border-radius:8px;
+  background:var(--surface2);color:var(--text2);
+  border:1px solid var(--border);
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all 0.15s;
+}
+.btn-full-dismiss:hover{background:var(--red-light);color:var(--red);}
+
+/* REFRESH BAR */
+.refresh-track{
+  height:2px;background:var(--border);
+  position:fixed;bottom:0;left:var(--sidebar);right:0;z-index:60;
+}
+.refresh-fill{
+  height:100%;background:var(--accent);
+  width:100%;transition:width 1s linear;
+  opacity:0.5;
+}
+
+/* ACTIVITY FEED */
+.activity-section{margin-top:28px;}
+.section-title-row{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.section-title{font-size:13px;font-weight:600;color:var(--text);}
+.activity-list{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+}
+.activity-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  animation:rowIn 0.4s ease both;
+}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{
+  width:8px;height:8px;border-radius:50%;
+  flex-shrink:0;margin-top:5px;
+}
+.activity-dot.green{background:var(--green);}
+.activity-dot.red{background:var(--red);}
+.activity-dot.blue{background:var(--accent);}
+.activity-text{font-size:13px;color:var(--text2);}
+.activity-text strong{color:var(--text);font-weight:500;}
+.activity-time{font-size:11px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace;}
+
+@media(max-width:900px){
+  .sidebar{display:none;}
+  .main{margin-left:0;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .table-header,.alert-row{grid-template-columns:1fr 1fr 100px;}
+  .table-header .th-detected,.table-header .th-status,.alert-row .detected-cell,.alert-row .status-cell{display:none;}
+  #three-bg{display:none;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="three-bg"></canvas>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.25 3.75 10.15 9 11.35C17.25 21.15 21 16.25 21 11V5L12 1z"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">Aegis PM</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Workspace</div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+        <span class="nav-badge" id="nav-badge">0</span>
+      </div>
+      <div class="nav-item" onclick="showToast('Integrations coming soon','info')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Integrations
+      </div>
+      <div class="nav-item" onclick="showToast('Analytics coming soon','info')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Agents</div>
+      <div class="nav-item" onclick="showToast('Monitor agent is running','info')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Monitor
+        <span class="nav-badge amber">ON</span>
+      </div>
+      <div class="nav-item" onclick="showToast('Communicator agent is running','info')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Communicator
+        <span class="nav-badge amber">ON</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="avatar">PM</div>
+        <div>
+          <div class="user-name">Project Manager</div>
+          <div class="user-role">Admin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="page-title">Alert Dashboard</span>
+        <span class="breadcrumb">/ Pending Review</span>
+      </div>
+      <div class="topbar-right">
+        <div class="status-indicator">
+          <div class="pulse"></div>
+          System Online
+        </div>
+        <div class="btn-icon" onclick="fetchAlerts()" title="Refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </div>
+        <button class="btn-primary" onclick="seedAlerts()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Seed Alerts
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="stat-tile total" id="tile-total">
+          <div class="stat-label">Total Alerts</div>
+          <div class="stat-number" id="stat-total">0</div>
+          <div class="stat-delta">All time</div>
+        </div>
+        <div class="stat-tile pending" id="tile-pending">
+          <div class="stat-label">Pending</div>
+          <div class="stat-number" id="stat-pending">0</div>
+          <div class="stat-delta">Awaiting review</div>
+        </div>
+        <div class="stat-tile approved" id="tile-approved">
+          <div class="stat-label">Approved</div>
+          <div class="stat-number" id="stat-approved">0</div>
+          <div class="stat-delta">Slack notified</div>
+        </div>
+        <div class="stat-tile dismissed" id="tile-dismissed">
+          <div class="stat-label">Dismissed</div>
+          <div class="stat-number" id="stat-dismissed">0</div>
+          <div class="stat-delta">No action needed</div>
+        </div>
+      </div>
+
+      <!-- TOOLBAR -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="filter-tabs">
+            <div class="filter-tab active" onclick="setFilter('pending',this)">Pending</div>
+            <div class="filter-tab" onclick="setFilter('all',this)">All</div>
+            <div class="filter-tab" onclick="setFilter('approved',this)">Approved</div>
+            <div class="filter-tab" onclick="setFilter('dismissed',this)">Dismissed</div>
+          </div>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" placeholder="Search tasks or assignees..." oninput="renderAlerts()"/>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="alerts-table">
+        <div class="table-header">
+          <div>Task</div>
+          <div>Assignee</div>
+          <div class="th-detected">Detected</div>
+          <div class="th-status">Status</div>
+          <div style="text-align:right">Actions</div>
+        </div>
+        <div id="alerts-body"></div>
+      </div>
+
+      <!-- ACTIVITY -->
+      <div class="activity-section">
+        <div class="section-title-row">
+          <div class="section-title">Recent Activity</div>
+        </div>
+        <div class="activity-list" id="activity-list">
+          <div class="activity-item">
+            <div class="activity-dot blue"></div>
+            <div>
+              <div class="activity-text">System started — agents running</div>
+              <div class="activity-time">just now</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-header">
+      <div class="detail-title" id="detail-task-key">—</div>
+      <button class="btn-close" onclick="closeDetailPanel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-field">
+        <div class="detail-field-label">Summary</div>
+        <div class="detail-field-value" id="detail-summary">—</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Assignee</div>
+        <div class="detail-field-value" id="detail-assignee">—</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Detected At</div>
+        <div class="detail-field-value" id="detail-detected">—</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Status</div>
+        <div class="detail-field-value" id="detail-status">—</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Alert ID</div>
+        <div class="detail-field-value" id="detail-id" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text3)">—</div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn-full-approve" id="detail-approve-btn">Approve & Notify Slack</button>
+      <button class="btn-full-dismiss" id="detail-dismiss-btn">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toast-icon"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- REFRESH BAR -->
+<div class="refresh-track"><div class="refresh-fill" id="refresh-fill"></div></div>
+
+<script>
+// ── THREE.JS SUBTLE BACKGROUND ──────────────────────────────────────
+(function(){
+  const canvas = document.getElementById('three-bg');
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 100);
+  camera.position.set(0,0,8);
+
+  // Soft floating spheres
+  const geo = new THREE.SphereGeometry(1,32,32);
+  const meshes = [
+    {pos:[6,3,-5], color:0xEEF2FF, s:2.5},
+    {pos:[-7,-2,-6], color:0xF0FDF4, s:3},
+    {pos:[3,-5,-4], color:0xFFFBEB, s:1.8},
+    {pos:[-4,5,-8], color:0xEEF2FF, s:4},
+  ].map(({pos,color,s})=>{
+    const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:0.6});
+    const m = new THREE.Mesh(geo,mat);
+    m.scale.setScalar(s);
+    m.position.set(...pos);
+    scene.add(m);
+    return m;
+  });
+
+  // Subtle grid
+  const gridGeo = new THREE.BufferGeometry();
+  const lines = [];
+  for(let i=-10;i<=10;i++){
+    lines.push(-10,0,i, 10,0,i);
+    lines.push(i,0,-10, i,0,10);
+  }
+  gridGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(lines),3));
+  const gridMat = new THREE.LineBasicMaterial({color:0xE8E8E4,transparent:true,opacity:0.4});
+  const grid = new THREE.LineSegments(gridGeo,gridMat);
+  grid.position.y = -4;
+  scene.add(grid);
+
+  let mx=0,my=0;
+  document.addEventListener('mousemove',e=>{
+    mx=(e.clientX/innerWidth-0.5)*0.3;
+    my=(e.clientY/innerHeight-0.5)*0.2;
+  });
+
+  let t=0;
+  (function animate(){
+    requestAnimationFrame(animate);
+    t+=0.005;
+    meshes.forEach((m,i)=>{
+      m.position.y += Math.sin(t+i)*0.003;
+    });
+    camera.position.x += (mx - camera.position.x)*0.03;
+    camera.position.y += (-my - camera.position.y)*0.03;
+    camera.lookAt(0,0,0);
+    renderer.render(scene,camera);
+  })();
+
+  window.addEventListener('resize',()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+})();
+
+// ── APP STATE ───────────────────────────────────────────────────────
+const API = 'http://127.0.0.1:8000';
+let allAlerts = [];
+let currentFilter = 'pending';
+let currentDetailId = null;
+let activityLog = [{type:'blue', text:'System started — agents running', time:'just now'}];
+const avatarColors = ['#7C3AED','#2563EB','#059669','#DC2626','#D97706','#0891B2'];
+const getColor = name => avatarColors[name.charCodeAt(0)%avatarColors.length];
+const initials = name => name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+
+// ── STATS ───────────────────────────────────────────────────────────
+function animNum(el, to){
+  const from = parseInt(el.textContent)||0;
+  if(from===to) return;
+  const dur=500, steps=20, inc=(to-from)/steps;
+  let cur=from, i=0;
+  const iv=setInterval(()=>{
+    cur+=inc; i++;
+    el.textContent=Math.round(cur);
+    if(i>=steps){el.textContent=to;clearInterval(iv);}
+  },dur/steps);
+}
+
+async function updateStats(){
+  try{
+    const r = await fetch(`${API}/alerts/stats`);
+    const s = await r.json();
+    const pending = s.pending||0, approved = s.approved||0, dismissed = s.dismissed||0;
+    animNum(document.getElementById('stat-total'), pending+approved+dismissed);
+    animNum(document.getElementById('stat-pending'), pending);
+    animNum(document.getElementById('stat-approved'), approved);
+    animNum(document.getElementById('stat-dismissed'), dismissed);
+    document.getElementById('nav-badge').textContent = pending;
+  } catch{}
+}
+
+// ── RENDER ──────────────────────────────────────────────────────────
+function setFilter(f, el){
+  currentFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderAlerts();
+}
+
+function renderAlerts(){
+  const q = document.getElementById('search-input').value.toLowerCase();
+  let list = allAlerts;
+  if(currentFilter !== 'all') list = list.filter(a=>a.status===currentFilter);
+  if(q) list = list.filter(a=>a.task_key.toLowerCase().includes(q)||a.assignee.toLowerCase().includes(q));
+
+  const body = document.getElementById('alerts-body');
+  if(!list.length){
+    body.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+        <div class="empty-title">No alerts found</div>
+        <div class="empty-sub">${currentFilter==='pending'?'All clear — no pending alerts':'No alerts match this filter'}</div>
+      </div>`;
+    return;
+  }
+
+  body.innerHTML = list.map((a,i)=>`
+    <div class="alert-row" id="row-${a.id}" style="animation-delay:${i*0.04}s" onclick="openDetail(${a.id})">
+      <div>
+        <div class="task-id">${a.task_key}</div>
+        <div class="task-summary">${a.assignee}'s task — stale for 2+ days</div>
+      </div>
+      <div class="assignee-cell">
+        <div class="assignee-avatar" style="background:${getColor(a.assignee)}">${initials(a.assignee)}</div>
+        <div class="assignee-name">${a.assignee}</div>
+      </div>
+      <div class="detected-cell">${fmtDate(a.detected_at)}</div>
+      <div class="status-cell"><span class="status-chip ${a.status}">${a.status}</span></div>
+      <div class="actions-cell" onclick="event.stopPropagation()">
+        ${a.status==='pending'?`
+          <button class="btn-approve" onclick="doAction(${a.id},'approve')">Approve</button>
+          <button class="btn-dismiss" onclick="doAction(${a.id},'dismiss')">Dismiss</button>
+        `:`<span style="font-size:12px;color:var(--text3)">${a.status}</span>`}
+      </div>
+    </div>`).join('');
+}
+
+// ── FETCH ────────────────────────────────────────────────────────────
+async function fetchAlerts(){
+  try{
+    const r = await fetch(`${API}/alerts`);
+    const data = await r.json();
+    // fetch all for stats
+    allAlerts = data;
+    // also get all statuses
+    try{
+      const r2 = await fetch(`${API}/alerts/stats`);
+      const s = await r2.json();
+      // build full list combining pending + history
+    } catch{}
+    renderAlerts();
+    updateStats();
+  } catch{
+    showToast('Cannot reach API — is backend running?','error');
+  }
+}
+
+// ── ACTION ───────────────────────────────────────────────────────────
+async function doAction(id, type){
+  const row = document.getElementById(`row-${id}`);
+  row.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+    const r = await fetch(`${API}/alerts/${id}/${type}`,{method:'POST'});
+    if(!r.ok) throw new Error();
+    const label = type==='approve'?'approved':'dismissed';
+    addActivity(type==='approve'?'green':'red',
+      `<strong>${allAlerts.find(a=>a.id===id)?.task_key}</strong> was ${label}`,
+      'just now');
+    showToast(type==='approve'?'Approved — Slack notified ✓':'Alert dismissed','success');
+    row.style.transition='all 0.3s ease';
+    row.style.opacity='0';row.style.transform='translateX(8px)';
+    setTimeout(()=>fetchAlerts(),300);
+    if(currentDetailId===id) closeDetailPanel();
+  } catch{
+    showToast('Action failed','error');
+    row.querySelectorAll('button').forEach(b=>b.disabled=false);
+  }
+}
+
+// ── SEED ─────────────────────────────────────────────────────────────
+async function seedAlerts(){
+  try{
+    const r = await fetch(`${API}/alerts/seed`,{method:'POST'});
+    if(!r.ok) throw new Error();
+    showToast('Test alerts seeded','success');
+    addActivity('blue','Seeded 3 test alerts from mock Jira','just now');
+    fetchAlerts();
+  } catch{
+    showToast('Seed failed — check API','error');
+  }
+}
+
+// ── DETAIL PANEL ──────────────────────────────────────────────────────
+function openDetail(id){
+  const a = allAlerts.find(x=>x.id===id);
+  if(!a) return;
+  currentDetailId = id;
+  document.getElementById('detail-task-key').textContent = a.task_key;
+  document.getElementById('detail-summary').textContent = `Stale "In Progress" task — no update for 2+ days`;
+  document.getElementById('detail-assignee').textContent = a.assignee;
+  document.getElementById('detail-detected').textContent = new Date(a.detected_at).toLocaleString();
+  document.getElementById('detail-status').innerHTML = `<span class="status-chip ${a.status}">${a.status}</span>`;
+  document.getElementById('detail-id').textContent = `#${a.id}`;
+  const approveBtn = document.getElementById('detail-approve-btn');
+  const dismissBtn = document.getElementById('detail-dismiss-btn');
+  approveBtn.onclick = ()=>doAction(id,'approve');
+  dismissBtn.onclick = ()=>doAction(id,'dismiss');
+  approveBtn.disabled = a.status!=='pending';
+  dismissBtn.disabled = a.status!=='pending';
+  document.getElementById('detail-overlay').classList.add('open');
+}
+function closeDetail(e){
+  if(e.target===document.getElementById('detail-overlay')) closeDetailPanel();
+}
+function closeDetailPanel(){
+  document.getElementById('detail-overlay').classList.remove('open');
+  currentDetailId=null;
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────
+function showToast(msg, type='success'){
+  const el=document.getElementById('toast');
+  const icon=document.getElementById('toast-icon');
+  document.getElementById('toast-msg').textContent=msg;
+  el.className=`toast ${type} show`;
+  if(type==='error') icon.innerHTML='<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+  else icon.innerHTML='<polyline points="20 6 9 17 4 12"/>';
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── ACTIVITY ─────────────────────────────────────────────────────────
+function addActivity(type, text, time){
+  activityLog.unshift({type,text,time});
+  if(activityLog.length>8) activityLog.pop();
+  const list = document.getElementById('activity-list');
+  list.innerHTML = activityLog.map((a,i)=>`
+    <div class="activity-item" style="animation-delay:${i*0.03}s">
+      <div class="activity-dot ${a.type}"></div>
+      <div>
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-time">${a.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────
+function fmtDate(dt){
+  const d=new Date(dt);
+  const now=new Date();
+  const diff=Math.floor((now-d)/1000);
+  if(diff<60) return 'just now';
+  if(diff<3600) return `${Math.floor(diff/60)}m ago`;
+  if(diff<86400) return `${Math.floor(diff/3600)}h ago`;
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+}
+
+// ── REFRESH TIMER ─────────────────────────────────────────────────────
+let countdown=30;
+const fill=document.getElementById('refresh-fill');
+setInterval(()=>{
+  countdown--;
+  fill.style.width=`${(countdown/30)*100}%`;
+  if(countdown<=0){countdown=30;fetchAlerts();}
+},1000);
+
+// ── STAT TILE 3D TILT ────────────────────────────────────────────────
+document.querySelectorAll('.stat-tile').forEach(tile=>{
+  tile.addEventListener('mousemove',e=>{
+    const r=tile.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-0.5;
+    const y=(e.clientY-r.top)/r.height-0.5;
+    tile.style.transform=`translateY(-3px) rotateX(${-y*12}deg) rotateY(${x*12}deg)`;
+    tile.style.boxShadow=`${-x*12}px ${-y*12}px 32px rgba(0,0,0,0.08)`;
+  });
+  tile.addEventListener('mouseleave',()=>{
+    tile.style.transform='';
+    tile.style.boxShadow='';
+  });
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────
+fetchAlerts();
+</script>
+</body>
+</html>
